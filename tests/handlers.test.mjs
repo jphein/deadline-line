@@ -186,8 +186,8 @@ test("the visitor's address comes from the header each platform sets: x-real-ip 
   assert.equal(vercel(new Headers({ "x-forwarded-for": "198.51.100.1, 10.1.1.1" })), "198.51.100.1");
   assert.equal(vercel(new Headers()), "unknown");
   // On Cloudflare a client can send any x-real-ip; only cf-connecting-ip is Cloudflare's own
-  assert.equal(workers(new Headers({ "cf-connecting-ip": "203.0.113.9", "x-real-ip": "1.2.3.4" })), "203.0.113.9");
-  assert.equal(workers(new Headers({ "x-real-ip": "1.2.3.4" })), "unknown");
+  assert.equal(workers(new Headers({ "cf-connecting-ip": "203.0.113.9", "x-real-ip": "192.0.2.34" })), "203.0.113.9");
+  assert.equal(workers(new Headers({ "x-real-ip": "192.0.2.34" })), "unknown");
 });
 
 test("api/token: the per-visitor cap follows the platform's own address header", T, async () => {
@@ -195,9 +195,9 @@ test("api/token: the per-visitor cap follows the platform's own address header",
   const GET = tokenHandler({ env: { ASSEMBLYAI_API_KEY: KEY }, fetch: f.fetch, ip: CLIENT_IP["cloudflare-workers"],
     limits: tokenLimits({ ...demoConfig({}), perIpPerHour: 1 }) });
   const as = (cf, spoof) => GET(req("/api/token", { headers: { "cf-connecting-ip": cf, "x-real-ip": spoof } }));
-  assert.equal((await as("203.0.113.1", "1.1.1.1")).status, 200);
-  assert.equal((await as("203.0.113.1", "2.2.2.2")).status, 429);     // a new x-real-ip doesn't make a new visitor
-  assert.equal((await as("203.0.113.2", "2.2.2.2")).status, 200);
+  assert.equal((await as("203.0.113.1", "192.0.2.11")).status, 200);
+  assert.equal((await as("203.0.113.1", "192.0.2.22")).status, 429);     // a new x-real-ip doesn't make a new visitor
+  assert.equal((await as("203.0.113.2", "192.0.2.22")).status, 200);
 });
 
 test("api/token: AAI_STREAMING_URL in the env points the page at another endpoint (a rehearsal stand-in)", T, async () => {

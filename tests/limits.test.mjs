@@ -61,10 +61,10 @@ test("limits: /tts per-visitor rate", T, () => {
 });
 
 test("clientIp: counts proxy hops from the right, so a forged leftmost entry is ignored", T, () => {
-  const req = { headers: { "x-forwarded-for": "6.6.6.6, 203.0.113.7" }, socket: { remoteAddress: "127.0.0.1" } };
+  const req = { headers: { "x-forwarded-for": "198.51.100.66, 203.0.113.7" }, socket: { remoteAddress: "127.0.0.1" } };
   assert.equal(clientIp(req, {}), "127.0.0.1");
   assert.equal(clientIp(req, { TRUST_PROXY: "1" }), "203.0.113.7");
-  assert.equal(clientIp(req, { TRUST_PROXY: "2" }), "6.6.6.6");
+  assert.equal(clientIp(req, { TRUST_PROXY: "2" }), "198.51.100.66");
   assert.equal(clientIp({ headers: {}, socket: { remoteAddress: "10.1.1.1" } }, { TRUST_PROXY: "1" }), "10.1.1.1");
   assert.ok(speechSeconds("one two three four five six", 2) === 3);
 });

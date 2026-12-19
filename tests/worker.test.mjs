@@ -46,11 +46,11 @@ test("worker.js: healthz says cloudflare-workers, decode answers, and token read
       body: JSON.stringify({ transcript: "I was handed eviction papers on the 22nd of September.", state: hello.state, today: "2026-09-26" }) }), env);
     assert.match((await turn.json()).say, /^Your deadline is Wednesday, October 7, 2026\./);
     const tok = (cf, spoof) => worker.fetch(at("/api/token", { headers: { "cf-connecting-ip": cf, "x-real-ip": spoof } }), env);
-    const first = await tok("203.0.113.7", "1.1.1.1");
+    const first = await tok("203.0.113.7", "192.0.2.11");
     assert.equal(first.status, 200);
     assert.match((await first.json()).url, /^wss:\/\/streaming\.assemblyai\.com\/v3\/ws\?.*token=tok/);
     assert.equal(upstream[0].auth, "test-key-not-real");
-    assert.equal((await tok("203.0.113.7", "9.9.9.9")).status, 429);    // DEMO_SESSIONS_PER_IP_HOUR from the env, keyed on cf-connecting-ip
+    assert.equal((await tok("203.0.113.7", "192.0.2.99")).status, 429);    // DEMO_SESSIONS_PER_IP_HOUR from the env, keyed on cf-connecting-ip
     assert.equal((await worker.fetch(at("/"), env)).status, 200);
     assert.deepEqual(env.ASSETS.seen, ["/"]);
   } finally { globalThis.fetch = saved; }

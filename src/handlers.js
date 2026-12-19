@@ -139,7 +139,7 @@ export function router(build) {
     routes ??= build(env);
     const route = routes[new URL(request.url).pathname];
     if (!route) return env.ASSETS.fetch(request);
-    const handler = route[request.method];
+    const handler = Object.hasOwn(route, request.method) ? route[request.method] : undefined;   // never an Object.prototype member (#5)
     return handler ? handler(request) : new Response(null, { status: 405, headers: { allow: Object.keys(route).join(", ") } });
   };
 }
